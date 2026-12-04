@@ -1,22 +1,21 @@
-# robosys-task1
-# Passwd Gen
+# pwgen
 
-指定した条件（文字数）に合わせて安全なパスワードを生成するコマンドラインツールです。
+標準入力から1行ごとに指定された条件を読み取り、条件に合ったパスワードを生成して標準出力へ出力するコマンドラインツールです。
 
 ## 概要
-Linuxの標準出力に対応しており、他のコマンドと組み合わせて（パイプで繋いで）利用することができます。
+
+標準入力（`sys.stdin`）からパスワードの文字数や文字種条件を1行ずつ受け取り、暗号論的擬似乱数（`secrets`）を用いてパスワードを生成し、標準出力（`sys.stdout`）へ1行ずつ出力します。パイプ処理と組み合わせて利用できます。エラーメッセージは標準エラー出力（`sys.stderr`）へ出力されます。
 
 ## 動作環境
-- Python 3.10以上
-- Ubuntu / WSL 等の Linux環境
 
-## インストール・実行方法
+* OS: Linux（Ubuntu / WSL 推奨）
+* Python: 3.10
 
-リポジトリをクローンした後、以下のように実行します。
+## インストールと実行方法
+
+リポジトリを取得し、実行権限を確認して実行します。
 
 ```bash
-# デフォルト（12文字）のパスワードを生成
-python3 passwd_gen/passwd_gen.py
-
-# 文字数を指定して生成（例: 16文字）
-python3 passwd_gen/passwd_gen.py 16
+$ git clone https://github.com/Tomoya-86/robosys-task1.git
+$ cd robosys-task1
+$ chmod +x pwgen
