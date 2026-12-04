@@ -4,42 +4,58 @@
 import subprocess
 import unittest
 
-class TestPasswdGen(unittest.TestCase):
-    def test_default_length(self):
-        # デフォルト（12文字）のテスト
-        cmd = ["python3", "passwd_gen/passwd_gen.py"]
-        result = subprocess.run(
-            cmd,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE
-        )
-        self.assertEqual(result.returncode, 0)
-        # 改行を除いたパスワードの長さが12文字であること
-        output = result.stdout.decode().strip()
-        self.assertEqual(len(output), 12)
 
-    def test_custom_length(self):
-        # 16文字指定のテスト
-        cmd = ["python3", "passwd_gen/passwd_gen.py", "16"]
-        result = subprocess.run(
-            cmd,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE
+class TestPwgen(unittest.TestCase):
+    def test_single_line_default_length(self):
+        proc = subprocess.run(
+            ["./pwgen"],
+            input="12\n",
+            text=True,
+            capture_output=True,
         )
-        self.assertEqual(result.returncode, 0)
-        output = result.stdout.decode().strip()
-        self.assertEqual(len(output), 16)
+        self.assertEqual(proc.returncode, 0)
+        lines = proc.stdout.splitlines()
+        self.assertEqual(len(lines), 1)
+        self.assertEqual(len(lines[0]), 12)
+        self.assertEqual(proc.stderr, "")
 
-    def test_invalid_length(self):
-        # 異常系：数字以外の引数を渡した場合にエラーになるか
-        cmd = ["python3", "passwd_gen/passwd_gen.py", "abc"]
-        result = subprocess.run(
-            cmd,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE
+    def test_multiple_lines_and_no_ambiguous(self):
+        stdin_text = "10 lower digit\n16 lower upper digit no-ambiguous\n"
+        proc = subprocess.run(
+            ["./pwgen"],
+            input=stdin_text,
+            text=True,
+            capture_output=True,
         )
-        self.assertEqual(result.returncode, 1)
+        self.assertEqual(proc.returncode, 0)
+        lines = proc.stdout.splitlines()
+        self.assertEqual(len(lines), 2)
+        self.assertEqual(len(lines[0]), 10)
+        self.assertEqual(len(lines[1]), 16)
+        for ch in "0O1lI":
+            self.assertNotIn(ch, lines[1])
 
-if __name__ == '__main__':
+    def test_invalid_length_returns_error(self):
+        proc = subprocess.run(
+            ["./pwgen"],
+            input="bad\n",
+            text=True,
+            capture_output=True,
+        )
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertEqual(proc.stdout, "")
+        self.assertIn("Error:", proc.stderr)
+
+    def test_too_short_length_returns_error(self):
+        proc = subprocess.run(
+            ["./pwgen"],
+            input="2\n",
+            text=True,
+            capture_output=True,
+        )
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("Error:", proc.stderr)
+
+
+if __name__ == "__main__":
     unittest.main()
-
